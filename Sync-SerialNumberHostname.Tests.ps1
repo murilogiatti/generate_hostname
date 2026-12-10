@@ -1,5 +1,16 @@
 Describe "Set-HostnameFromSerial" {
     BeforeAll {
+        # O Pester só mocka comandos existentes: no Linux (CI) estes cmdlets do Windows não existem.
+        if (-not (Get-Command Get-CimInstance -ErrorAction SilentlyContinue)) {
+            function global:Get-CimInstance { param([string]$ClassName, [string[]]$Property) }
+        }
+        if (-not (Get-Command Rename-Computer -ErrorAction SilentlyContinue)) {
+            function global:Rename-Computer { param([string]$NewName, [switch]$Force) }
+        }
+        if (-not (Get-Command Restart-Computer -ErrorAction SilentlyContinue)) {
+            function global:Restart-Computer { param([switch]$Force) }
+        }
+
         # Import the script to access the function
         . "$PSScriptRoot/Sync-SerialNumberHostname.ps1"
     }
