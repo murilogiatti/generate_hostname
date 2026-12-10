@@ -4,9 +4,9 @@ permissions:
   contents: read
 jobs:
   pester:
-    # Os testes stubam comandos do Windows (dism, sfc, winget...) quando eles não existem;
-    # por isso rodam em Linux com pwsh, nunca em runner Windows.
-    runs-on: ubuntu-latest
+    # O script usa WindowsPrincipal (só existe no Windows); Rename-Computer e
+    # Restart-Computer são mockados nos testes, então o runner não é alterado.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - name: Pester
