@@ -25,9 +25,9 @@ Describe "Set-HostnameFromSerial" {
         }
 
         Mock New-Object {
-            return [PSCustomObject]@{
-                IsInRole = { param($role) return $script:mockSettings.IsAdmin }
-            }
+            $principal = [PSCustomObject]@{}
+            $principal | Add-Member -MemberType ScriptMethod -Name IsInRole -Value { param($role) return $script:mockSettings.IsAdmin }
+            return $principal
         }
         Mock Get-CimInstance {
             if ($script:mockSettings.CimException) { throw $script:mockSettings.CimException }
