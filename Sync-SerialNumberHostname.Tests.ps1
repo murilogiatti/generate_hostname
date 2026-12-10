@@ -58,25 +58,23 @@ Describe "Set-HostnameFromSerial" {
 
     Context "Serial Number Validation" {
         $invalidSerials = @(
-            @{ Name = "Empty String"; Serial = ""; Error = "*inválido ou genérico*" },
-            @{ Name = "Default String"; Serial = "Default string"; Error = "*inválido ou genérico*" },
-            @{ Name = "Numeric Dummy"; Serial = "0123456789"; Error = "*inválido ou genérico*" },
-            @{ Name = "OEM String"; Serial = "To be filled by O.E.M."; Error = "*inválido ou genérico*" },
-            @{ Name = "Null Serial"; Serial = $null; Error = "*inválido ou genérico*" },
-            @{ Name = "Invalid Format"; Serial = "Host_Name"; Error = "*contém caracteres inválidos*" },
-            @{ Name = "Too Long"; Serial = "A1234567890123456"; Error = "*muito longo*" },
-            @{ Name = "Serial with Newline"; Serial = "ABC12345678901`n"; Error = "*contém caracteres inválidos*" }
+            @{ Name = "Empty String"; Serial = ""; Expected = "*inválido ou genérico*" },
+            @{ Name = "Default String"; Serial = "Default string"; Expected = "*inválido ou genérico*" },
+            @{ Name = "Numeric Dummy"; Serial = "0123456789"; Expected = "*inválido ou genérico*" },
+            @{ Name = "OEM String"; Serial = "To be filled by O.E.M."; Expected = "*inválido ou genérico*" },
+            @{ Name = "Null Serial"; Serial = $null; Expected = "*inválido ou genérico*" },
+            @{ Name = "Invalid Format"; Serial = "Host_Name"; Expected = "*contém caracteres inválidos*" },
+            @{ Name = "Too Long"; Serial = "A1234567890123456"; Expected = "*muito longo*" },
+            @{ Name = "Serial with Newline"; Serial = "ABC`n123"; Expected = "*contém caracteres inválidos*" }
         )
 
-        foreach ($case in $invalidSerials) {
-            It "Should abort and show error for invalid serial: $($case.Name)" {
-                $script:mockSettings.SerialNumber = $case.Serial
+        It "Should abort and show error for invalid serial: <Name>" -ForEach $invalidSerials {
+            $script:mockSettings.SerialNumber = $Serial
 
-                Set-HostnameFromSerial
+            Set-HostnameFromSerial
 
-                Should -Invoke Write-Error -Times 1 -ParameterFilter { $Message -like $case.Error }
-                Should -Invoke Rename-Computer -Times 0
-            }
+            Should -Invoke Write-Error -Times 1 -ParameterFilter { $Message -like $Expected }
+            Should -Invoke Rename-Computer -Times 0
         }
 
         It "Should not change hostname if it is already correct" {
